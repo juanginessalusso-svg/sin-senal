@@ -1,0 +1,4 @@
+node_modules/
+_p.js
+*.onnx
+*.wav

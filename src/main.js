@@ -1,0 +1,19 @@
+import {Juego} from './juego.js';
+import {CAPS, HISTORIA} from './capitulos.js';
+import * as LUGARES from './lugares.js';
+import * as RETOS from './retos.js';
+const $ = (s) => document.querySelector(s), G = 'ss.partida'; let P = {}; try { P = JSON.parse(localStorage.getItem(G)) || {}; } catch { /* partida nueva */ }
+const J = new Juego(), guarda = () => localStorage.setItem(G, JSON.stringify(P)); P.max ??= 0; P.f ??= []; window.J = J; J.prueba = new URLSearchParams(location.search).has('prueba');
+if (J.prueba) { window.LUG = LUGARES; J.HIST = HISTORIA; window.RET = RETOS; }
+J.funde1 = () => J.M.funde(1, 900);
+async function juega(n) { J.son.abre(); $('#menu').hidden = true; $('#final').hidden = true; J.jugando = true; for (let i = n; i < HISTORIA.length; i++) { J.f = {...(i ? P.f[i - 1] : {})}; J.cap = i; await HISTORIA[i](J); P.f[i] = {...J.f}; P.max = Math.max(P.max, Math.min(i + 1, HISTORIA.length - 1)); P.va = Math.min(i + 1, HISTORIA.length - 1); if (i === HISTORIA.length - 1) P.fin = J.f.fin; guarda(); } }
+J.final = ({titulo, lin}) => { const F = $('#final'); F.hidden = false; $('#meta').hidden = true; F.querySelector('h1').textContent = titulo; const c = F.querySelector('.lineas'); c.replaceChildren(); lin.forEach((t, i) => { const p = document.createElement('p'); p.textContent = t; p.style.animationDelay = .6 + i * 1.6 + 's'; c.append(p); }); const e = F.querySelector('.cuenta'); const n = J.f.honesto; e.textContent = `Dijiste la verdad en ${n} de los 4 momentos que importaban. Hay tres finales.`; };
+function menu() { const c = $('#caps'); c.replaceChildren(); CAPS.forEach(([t, e], i) => { const b = document.createElement('button'); b.disabled = i > P.max; b.innerHTML = '<i></i><b></b><small></small>'; b.querySelector('i').textContent = i + 1; b.querySelector('b').textContent = i > P.max ? 'Sin jugar' : t; b.querySelector('small').textContent = e; b.onclick = () => juega(i); c.append(b); }); $('#jugar').textContent = P.va ? `Seguir: ${CAPS[P.va][0]}` : 'Jugar'; $('#nueva').hidden = !P.va; $('#caps').hidden = !P.max; }
+$('#jugar').onclick = () => juega(P.va || 0); $('#nueva').onclick = () => juega(0); $('#otra').onclick = () => location.reload();
+$('#compartir').onclick = async () => { const d = {title: 'Sin señal', text: 'Un juego sobre la red que nos mantiene conectados', url: location.href.split('?')[0]}; try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.url); J.aviso('Link copiado'); } } catch { /* lo canceló */ } };
+const pausa = $('#pausa'), graf = {auto: 'Gráficos: automáticos', alto: 'Gráficos: los más lindos', bajo: 'Gráficos: los más rápidos'}; const pinta = () => { $('#graf').textContent = graf[J.M.modo]; $('#voz').textContent = J.son.mudo ? 'Sonido: apagado' : 'Sonido: prendido'; }; pinta();
+$('#tuerca').onclick = () => { pinta(); pausa.showModal(); }; $('#graf').onclick = () => { const k = Object.keys(graf); J.M.graficos(k[(k.indexOf(J.M.modo) + 1) % 3]); pinta(); }; $('#voz').onclick = () => { J.son.calla(!J.son.mudo); pinta(); }; $('#volver').onclick = () => pausa.close(); $('#salir').onclick = () => location.reload(); addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pausa.open && J.jugando) { pinta(); pausa.showModal(); e.preventDefault(); } });
+menu();
+if (location.protocol === 'file:') $('#menu .chico').textContent = 'Abrilo desde la web o con "npm run ver": los navegadores no dejan cargar los personajes desde un archivo suelto.';
+// Fondo del menú: la pieza de Teo, sin personajes, de noche
+(async ({pieza}) => { if (J.jugando || location.protocol === 'file:') return; await J.lugar(pieza, {noche: true}, {aspecto: {tinte: '#e6ecff', sat: .95, exp: 1.1, bloom: .35}}); if (J.jugando) return; J.mira([1.5, 1.55, 1.6], [-.9, 1.05, -1.9]); await J.listo(); })(LUGARES);
