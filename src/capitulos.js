@@ -124,6 +124,12 @@ async function capitulo1(J) {
   await R.probador(J);
   await J.charla([
     ['osvaldo', 'Tres de tres. Yo a tu edad los tiraba y compraba otro.', 'relaxed'],
+    ['osvaldo', 'Ahora sí: traé ese router de la basura. Vamos a armar una red entera, desde la pared hasta la compu.', 'neutral'],
+  ]);
+  J.finCharla();
+  await J.ve('mesa', 'Conectar los equipos', 'Armá la red en la mesa', {r: 1.3, hace: 'work_table', ms: 900});
+  await R.conectar(J);
+  await J.charla([
     ['teo12', '¿Y el wifi? En mi pieza se corta todo el tiempo.', 'neutral'],
     ['osvaldo', 'Porque está mal puesto. Vení. Vamos a hacer que llegue a las dos casas, y que tu mamá no se entere por la factura.', 'relaxed'],
   ]);
@@ -229,6 +235,14 @@ async function capitulo2(J) {
     ['teo16', 'Por eso se la va a acordar.', 'relaxed'],
     ['directora', 'Tenés talento, Teo. No lo gastes en entrar a lugares. Usalo para que no entren.', 'relaxed'],
   ]);
+  J.finCharla();
+  await J.charla([
+    ['directora', 'Una última cosa. ¿Por qué se llegaba a las notas desde el aula?', 'neutral'],
+    ['teo16', 'Porque están todas en la misma red. Con el aparato que ya tiene se pueden armar tres.', 'relaxed'],
+  ]);
+  J.finCharla();
+  await J.ve('compu', 'Separar las redes', 'Entrá a configurar el aparato de la escuela', {hace: 'work_table', ms: 700});
+  await R.separar(J);
   await J.piensa('Silvia no le habla por tres semanas. Osvaldo tampoco lo reta. Le deja un cable cortado sobre la mesa, y una nota: "Arreglalo".');
   await cierra(J);
 }
@@ -298,7 +312,9 @@ async function capitulo3(J) {
   J.finCharla();
   await J.ve('cliente', 'Avisarle a don Julio', 'Contale que ya anda');
   await J.charla([['cliente', '¡Verde! ¡Está verde! Pare que la llamo. Quédese, así la saluda.', 'relaxed']]);
+  await J.charla([['teo', 'Deme dos minutos, don Julio. El router es nuevo y falta configurarlo.', 'relaxed']]);
   J.finCharla();
+  await R.configurar(J);
   await J.hace('cell_phone_talk_01', 2600, 'cliente');
   await J.piensa('En la pantalla aparece una nena con un gorro de lana. Teo se acuerda: cada lucecita es alguien esperando algo.');
   await cierra(J);

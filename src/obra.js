@@ -114,7 +114,7 @@ export class Obra {
     });
     return this;
   }
-  // choque: un rectángulo en el piso; alto = también frena a la cámara
+  // choque: un rectángulo en el piso; alto = también frena a la cámara; un número, hasta esa altura
   tope(x, z, w, d, alto = false) {
     const m = this.pila.at(-1),
       c = [
@@ -125,7 +125,7 @@ export class Obra {
       ].map(([a, b]) => new T.Vector3(x + a, 0, z + b).applyMatrix4(m)),
       b = [Math.min(...c.map((q) => q.x)), Math.min(...c.map((q) => q.z)), Math.max(...c.map((q) => q.x)), Math.max(...c.map((q) => q.z))];
     this.choques.push(b);
-    if (alto) this.tapan.push(b);
+    if (alto) this.tapan.push([...b, alto === true ? 9 : alto]);
     return this;
   }
   aparte(g, m, x, y, z) {

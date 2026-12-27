@@ -1,3 +1,4 @@
+import './red.js';
 import {Juego} from './juego.js';
 import {CAPS, HISTORIA} from './capitulos.js';
 import * as LUGARES from './lugares.js';

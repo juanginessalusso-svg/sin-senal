@@ -4,11 +4,11 @@
 
 Un pibe arma internet con un router de la basura. Años después, una noche entera depende de lo que se animó a decir.
 
-![Escenas del juego](capturas/juego.gif)
+[![Ver el video del juego](capturas/video.jpg)](https://juanginessalusso-svg.github.io/sin-senal/video.mp4)
 
-**English:** *Sin señal* ("No Signal") is a free, open source 3D game that runs in the browser. You play Teo, a kid who builds his first connection from a discarded router and grows up to keep a town online. Seven chapters, seventeen small networking puzzles, three endings. It is in Argentine Spanish; help translating it is welcome.
+**English:** *Sin señal* ("No Signal") is a free, open source 3D game that runs in the browser. You play Teo, a kid who builds his first connection from a discarded router and grows up to keep a town online. Seven chapters, twenty small networking puzzles, three endings. It is in Argentine Spanish; help translating it is welcome.
 
-*Sin señal* es un juego 3D en español sobre la gente que mantiene conectada a otra gente. Son siete capítulos, diecisiete misiones y tres finales.
+*Sin señal* es un juego 3D en español sobre la gente que mantiene conectada a otra gente. Son siete capítulos, veinte misiones y tres finales.
 
 ## De qué va
 
@@ -26,6 +26,9 @@ Cada misión es una simulación chica con ideas reales de redes. Se puede fallar
 
 - medir fuentes con un tester y armar una ficha en orden T568B
 - encontrar hilos cortados o cruzados con un probador
+- armar una red con módem, router y compu, y ver con las luces qué cable falta
+- configurar un router: conexión, canal del wifi, direcciones y seguridad
+- separar en tres redes (VLAN) los equipos de una escuela
 - ubicar un router para que la señal llegue a las dos casas
 - dar a cada uno solo los permisos que necesita y armar una clave que aguante
 - encontrar un corte de fibra partiendo el problema al medio, y soldarlo
@@ -68,8 +71,9 @@ Y abrís `http://localhost:8123`. Para armar la versión final, `npm run armar`.
 | `src/persona.js` | Las personas: caminar, gestos, cara y boca |
 | `src/juego.js` | Caminar, cámara, diálogos y decisiones |
 | `src/mundo.js`, `src/contacto.js` | Luces, sombras y calidad automática |
+| `src/red.js` | Vuelve a pedir los archivos que se pierden con mala señal |
 | `src/sonido.js` | Ambiente, música y voces |
-| `herramientas/` | Lo que prepara voces, personas y materiales. No hace falta para jugar ni para programar |
+| `herramientas/` | Lo que prepara voces, personas y materiales, y `filma.mjs`, que graba videos del juego. No hace falta para jugar ni para programar |
 
 Usa [three.js](https://threejs.org), sin otras librerías.
 

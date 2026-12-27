@@ -537,8 +537,9 @@ export function calle({hora = 'dia', lluvia = false, sinLuz = false} = {}) {
       o.caja(w * 0.32, 0.5, 0.16, mat('ladrillo', '#ffffff', 0.95), w * 0.33, 0.25, f + 1.25);
       o.caja(0.3, 1.5, 0.3, mat('ladrillo', '#ffffff', 0.95), w * 0.16, 0.75, f + 1.25);
       o.tope(0, -0.5, w, d + 0.3, true);
-      o.tope(-w * 0.29, f + 1.25, w * 0.42, 0.2, true);
-      o.tope(w * 0.32, f + 1.25, w * 0.36, 0.3, true);
+      o.tope(-w * 0.29, f + 1.25, w * 0.42, 0.2, 0.7);
+      o.tope(w * 0.32, f + 1.25, w * 0.36, 0.3, 0.7);
+      o.tope(w * 0.16, f + 1.25, 0.3, 0.3, 1.75);
     });
   const te = [mat('teja', '#ffffff', 1.2), mat('chapa', '#ffffff', 1.4), 'plano'],
     pa = [

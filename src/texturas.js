@@ -1,6 +1,7 @@
 // Los materiales. Los que tienen foto salen de Poly Haven (dominio público); el resto se dibuja por código.
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {VECES, pausa} from './red.js';
 
 // Cuántos metros cubre cada foto y cuánto multiplica su aspereza
 const FOTO = {
@@ -18,7 +19,7 @@ const FOTO = {
   hormigon: [1.6, 1],
   chapa: [1.6, 0.8],
 };
-const cargador = new T.TextureLoader();
+const cargador = new T.ImageLoader();
 const enCamino = new Set();
 const fotos = {};
 const espera = (p) => {
@@ -29,14 +30,23 @@ const espera = (p) => {
 /** Una foto de docs/datos. Se pide una sola vez. */
 export function foto(ruta, color = true) {
   if (fotos[ruta]) return fotos[ruta];
-  let t = null;
+  const t = new T.Texture();
   espera(
-    new Promise((ok) => {
-      t = cargador.load(`datos/${ruta}.webp`, ok, undefined, () => {
-        console.warn('falta', ruta);
-        ok();
-      });
-    }),
+    (async () => {
+      for (let i = 0; i <= VECES; i++) {
+        try {
+          t.image = await cargador.loadAsync(`datos/${ruta}.webp${i ? '?' + i : ''}`);
+          t.needsUpdate = true;
+          return;
+        } catch {
+          if (i < VECES) await pausa(i);
+        }
+      }
+      console.warn('falta', ruta);
+      // sin la foto queda un gris parejo, nunca una pared negra
+      t.image = new ImageData(new Uint8ClampedArray(color ? [150, 150, 150, 255] : ruta.endsWith('_normal') ? [128, 128, 255, 255] : [255, 220, 0, 255]), 1, 1);
+      t.needsUpdate = true;
+    })(),
   );
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.anisotropy = 8;

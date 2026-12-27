@@ -70,6 +70,7 @@ export class Juego {
     if (op.relleno) L.relleno = op.relleno;
     L.o.cierra();
     await cargado();
+    if (this.L !== L) return L; // mientras cargaba se pidió otro lugar (por ejemplo, tocaron Jugar): este ya no va
     this.M.S.add(L.o.g);
     this.M.S.fog = L.niebla ? new T.Fog(...L.niebla) : null;
     this.M.S.background = new T.Color(L.niebla ? L.niebla[0] : '#0b0d10');
@@ -462,7 +463,7 @@ export class Juego {
       }
     if (b.y > m[4]) t = Math.min(t, (m[4] - a.y) / d.y);
     if (b.y < 0.25 && d.y < 0) t = Math.min(t, (0.25 - a.y) / d.y);
-    for (const [x0, z0, x1, z1] of this.L.o.tapan) {
+    for (const [x0, z0, x1, z1, alto] of this.L.o.tapan) {
       let q0 = 0,
         q1 = 1;
       for (const [o, v, lo, hi] of [
@@ -480,7 +481,7 @@ export class Juego {
           q1 = Math.min(q1, Math.max(u, w));
         }
       }
-      if (q0 < q1 && q0 > 0.02) t = Math.min(t, q0);
+      if (q0 < q1 && q0 > 0.02 && Math.min(a.y + d.y * q0, a.y + d.y * q1) < alto) t = Math.min(t, q0);
     }
     for (const g of Object.values(this.gente))
       if (g !== menos && g.visible && !g.acostado) {
@@ -568,6 +569,15 @@ export class Juego {
     for (const e of ['x', 'y', 'z']) {
       this.camP[e] = damp(this.camP[e], P[e], ve, dt);
       this.camM[e] = damp(this.camM[e], m[e], ve * 1.15, dt);
+    }
+    // al pasar de una persona a otra, la cámara rodea lo que mira: si lo cruza, termina mostrando el piso
+    const lejos = 0.9 * Math.min(0.9, Math.hypot(P.x - m.x, P.z - m.z)),
+      rx = this.camP.x - this.camM.x,
+      rz = this.camP.z - this.camM.z,
+      rl = Math.hypot(rx, rz);
+    if (rl > 1e-4 && rl < lejos) {
+      this.camP.x = this.camM.x + (rx / rl) * lejos;
+      this.camP.z = this.camM.z + (rz / rl) * lejos;
     }
     this.M.relleno.intensity = damp(this.M.relleno.intensity, this.planoA && this.habla !== undefined ? (this.L.relleno ?? 2.6) : 0, 3, dt);
     const t = this.M.tiempo,

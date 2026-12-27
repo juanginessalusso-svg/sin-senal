@@ -1,6 +1,9 @@
 // Todas las misiones. Para sumar una: creá su archivo en esta carpeta y agregala acá.
 export {fuente} from './fuente.js';
 export {cable, probador} from './cable.js';
+export {conectar} from './conectar.js';
+export {separar} from './separar.js';
+export {configurar} from './configurar.js';
 export {cobertura} from './cobertura.js';
 export {permisos} from './permisos.js';
 export {clave} from './clave.js';
