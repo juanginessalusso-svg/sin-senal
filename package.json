@@ -1,6 +1,6 @@
 {
   "name": "sin-senal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "description": "Juego 3D en el navegador sobre las redes que nos mantienen conectados",
   "scripts": {

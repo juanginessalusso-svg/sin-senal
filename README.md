@@ -4,9 +4,11 @@
 
 Un pibe arma internet con un router de la basura. Años después, una noche entera depende de lo que se animó a decir.
 
-![Osvaldo le enseña a Teo en su taller](capturas/taller.jpg)
+![Escenas del juego](capturas/juego.gif)
 
-*Sin señal* es un juego 3D en español sobre la gente que mantiene conectada a otra gente. Son siete capítulos y tres finales, para jugar de una sentada.
+**English:** *Sin señal* ("No Signal") is a free, open source 3D game that runs in the browser. You play Teo, a kid who builds his first connection from a discarded router and grows up to keep a town online. Seven chapters, seventeen small networking puzzles, three endings. It is in Argentine Spanish; help translating it is welcome.
+
+*Sin señal* es un juego 3D en español sobre la gente que mantiene conectada a otra gente. Son siete capítulos, diecisiete misiones y tres finales.
 
 ## De qué va
 
@@ -20,15 +22,17 @@ De ahí en más caminás, hablás, elegís y arreglás cosas. Lo que confesás o
 
 ## Qué se aprende
 
-Los desafíos usan ideas reales de redes:
+Cada misión es una simulación chica con ideas reales de redes. Se puede fallar y seguir, siempre hay pistas, y en varias hay más de una solución.
 
-- elegir una fuente y armar una ficha en orden T568B
-- por qué dos equipos no pueden tener la misma dirección
-- dar a cada uno solo los permisos que necesita
-- encontrar un corte de fibra midiendo la luz
-- volver atrás después de un cambio que salió mal
-- decidir qué se reconecta primero en una emergencia
-- aislar un virus y elegir una copia de seguridad que sirva
+- medir fuentes con un tester y armar una ficha en orden T568B
+- encontrar hilos cortados o cruzados con un probador
+- ubicar un router para que la señal llegue a las dos casas
+- dar a cada uno solo los permisos que necesita y armar una clave que aguante
+- encontrar un corte de fibra partiendo el problema al medio, y soldarlo
+- reparar una red caída desde una consola que responde a lo que escribís
+- hacer durar una batería y decidir qué se reconecta primero
+- reconocer un mail falso, frenar un virus y elegir una copia que sirva
+- leer un registro para saber qué pasó de verdad
 
 La historia, los lugares y las personas son inventados. El juego no enseña a atacar sistemas.
 
@@ -59,19 +63,22 @@ Y abrís `http://localhost:8123`. Para armar la versión final, `npm run armar`.
 | Archivo | Qué hace |
 |---|---|
 | `src/capitulos.js` | La historia. Se puede leer y cambiar sin saber mucho de código |
-| `src/retos.js` | Los desafíos |
-| `src/lugares.js`, `src/obra.js`, `src/texturas.js` | Los lugares, dibujados con código |
+| `src/retos/` | Las misiones, una por archivo |
+| `src/lugares.js`, `src/obra.js`, `src/texturas.js` | Los lugares: paredes y muebles armados con código, con materiales fotografiados |
 | `src/persona.js` | Las personas: caminar, gestos, cara y boca |
 | `src/juego.js` | Caminar, cámara, diálogos y decisiones |
 | `src/mundo.js`, `src/contacto.js` | Luces, sombras y calidad automática |
 | `src/sonido.js` | Ambiente, música y voces |
+| `herramientas/` | Lo que prepara voces, personas y materiales. No hace falta para jugar ni para programar |
 
 Usa [three.js](https://threejs.org), sin otras librerías.
 
 ## Colaborar
 
-Si encontrás un error, tenés una idea o querés sumar un capítulo, abrí un *issue* o mandá un *pull request*.
+El juego es de código abierto para que crezca con la gente. Lo más fácil para empezar es sumar una misión: son archivos chicos y separados. El paso a paso está en [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Si encontrás un error o tenés una idea, abrí un *issue*.
 
 ## Créditos
 
-Hecho por Ginés Salusso con ayuda de Claude, de Anthropic. Código con licencia MIT. Las personas son de Microsoft Rocketbox y las voces son sintéticas, hechas con Piper: el detalle está en [CREDITOS.md](CREDITOS.md).
+Hecho por Ginés Salusso con ayuda de Claude, de Anthropic. Código con licencia MIT. Las personas son de Microsoft Rocketbox, los materiales y objetos son de Poly Haven y las voces son sintéticas: el detalle está en [CREDITOS.md](CREDITOS.md).
