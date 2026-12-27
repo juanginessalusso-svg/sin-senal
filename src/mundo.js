@@ -47,7 +47,7 @@ export class Mundo {
     this.C.renderTarget2.depthTexture = new T.DepthTexture(4, 4);
     this.C.addPass((this.rp = new RenderPass(this.S, this.cam)));
     this.C.addPass((this.ao = new Contacto(this.cam)));
-    this.C.addPass((this.bl = new UnrealBloomPass(new T.Vector2(4, 4), 0.22, 0.55, 1)));
+    this.C.addPass((this.bl = new UnrealBloomPass(new T.Vector2(4, 4), 0.22, 0.45, 1.9)));
     this.C.addPass((this.fin = new ShaderPass(FINAL)));
     this.modo = lee('ss.graf') || 'auto';
     this.cal(this.modo === 'alto' ? 0 : this.modo === 'bajo' ? 4 : matchMedia('(pointer: coarse)').matches ? 3 : 1);

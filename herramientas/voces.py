@@ -35,7 +35,8 @@ def dialogos():
     return {clave(q + '|' + x): [q, x] for q, x in lin}
 
 
-C1 = '''import subprocess, sys
+C1 = '''import subprocess, sys, os
+os.environ['HF_HUB_DISABLE_XET']='1'; os.environ['HF_HUB_DOWNLOAD_TIMEOUT']='60'
 print(subprocess.run([sys.executable,'-m','pip','install','-q','qwen-tts','transformers==4.57.3','faster-whisper','soundfile'],capture_output=True,text=True).stderr[-1500:])
 print(subprocess.run('nvidia-smi -L',shell=True,capture_output=True,text=True).stdout)'''
 C3 = '''# Un hablante argentino distinto para cada personaje, elegido por el tono de su voz
@@ -63,7 +64,7 @@ def grupo(g):
         m.sort(key=lambda a:-a[0]); viva=m[0]  # la frase con más entonación
         S[s]=dict(f0=float(np.median([a[1] for a in m])),sn=float(viva[5]),x=viva[2],sr=viva[3],t=viva[4])
     return S
-H,M=grupo('male'),grupo('female')
+H={k:v for k,v in grupo('male').items() if v['f0']<170}; M={k:v for k,v in grupo('female').items() if v['f0']>155}  # algunos hablantes tienen mal medido el tono
 def orden(S,n):
     l=sorted(S,key=lambda s:-S[s]['sn'])[:max(n,int(len(S)*.75))]; return sorted(l,key=lambda s:S[s]['f0'])
 h,m=orden(H,4),orden(M,6); q=lambda l,p:l[round(p*(len(l)-1))]
@@ -74,6 +75,7 @@ json.dump({k:v['t'] for k,v in E.items()},open('/kaggle/working/refs.json','w'))
 C4 = r'''%%writefile /kaggle/working/gen.py
 import sys,json,re,os,difflib,unicodedata,subprocess,time
 G=int(sys.argv[1]); os.environ['CUDA_VISIBLE_DEVICES']=str(G)
+os.environ['OMP_NUM_THREADS']='2'
 import torch,librosa,numpy as np,soundfile as sf
 from qwen_tts import Qwen3TTSModel
 from faster_whisper import WhisperModel
@@ -95,8 +97,12 @@ def nota(x,sr,obj):
 ks=sorted(T,key=lambda k:(T[k][0],k)); por={}
 for k in ks: por.setdefault(T[k][0],[]).append(k)
 mios=[p for i,p in enumerate(sorted(por,key=lambda p:-len(por[p]))) if i%2==G]; best={}
+def guarda(ks):
+    for k in ks: subprocess.run(['ffmpeg','-v','error','-y','-i',f'/tmp/{k}.wav','-af','silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse,loudnorm=I=-17:TP=-2:LRA=11','-ar','44100','-ac','1','-b:a','80k',W+k+'.mp3'],check=True)
+    json.dump(best,open(W+f'control_{G}.json','w'),ensure_ascii=False,indent=1)
 for r in range(5):
     for p in mios:
+        mejora=set()
         pend=[k for k in por[p] if r<3 or best[k]['n']<.9]
         for i in range(0,len(pend),6):
             b=pend[i:i+6]; torch.manual_seed(7+r*101+i); torch.cuda.manual_seed_all(7+r*101+i)
@@ -104,13 +110,22 @@ for r in range(5):
             for k,x in zip(b,ws):
                 x=np.asarray(x,dtype=np.float32); n,v,d,o=nota(x,sr,T[k][1]); pt=min(n,.95)+min(v,4.5)*.03  # entendible primero, con entonación después
                 print(p,k,'r',r,round(n,2),'viva',round(v,1),'dur',round(d,1),flush=True)
-                if k not in best or pt>best[k]['pt']: f=f'/tmp/{k}.wav'; sf.write(f,x,sr); best[k]=dict(pt=pt,n=n,viva=v,dur=d,oido=o,quien=p,texto=T[k][1])
-for k in best: subprocess.run(['ffmpeg','-v','error','-y','-i',f'/tmp/{k}.wav','-af','silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse,loudnorm=I=-17:TP=-2:LRA=11','-ar','44100','-ac','1','-b:a','80k',W+k+'.mp3'],check=True)
-json.dump(best,open(W+f'control_{G}.json','w'),ensure_ascii=False,indent=1); print(G,'fin',round(time.time()-t0),flush=True)'''
-C5 = '''import subprocess,sys
-ps=[subprocess.Popen([sys.executable,'/kaggle/working/gen.py',str(g)],stdout=open(f'/kaggle/working/log_{g}.txt','w'),stderr=subprocess.STDOUT) for g in range(2)]
-print([p.wait() for p in ps])
-for g in range(2): print(open(f'/kaggle/working/log_{g}.txt').read()[-3500:])
+                if k not in best or pt>best[k]['pt']: f=f'/tmp/{k}.wav'; sf.write(f,x,sr); best[k]=dict(pt=pt,n=n,viva=v,dur=d,oido=o,quien=p,texto=T[k][1]); mejora.add(k)
+        guarda(mejora); print(G,'vuelta',r,p,'lista',round(time.time()-t0),'s',flush=True)
+print(G,'fin',round(time.time()-t0),flush=True)'''
+C5 = '''import subprocess,sys,threading,time
+from huggingface_hub import snapshot_download
+t0=time.time()
+for m in ('Qwen/Qwen3-TTS-12Hz-1.7B-Base','mobiuslabsgmbh/faster-whisper-large-v3-turbo'): snapshot_download(m); print(m,round(time.time()-t0),'s',flush=True)
+ps=[subprocess.Popen([sys.executable,'-u','/kaggle/working/gen.py',str(g)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True) for g in range(2)]
+def muestra(p):
+    for l in p.stdout: print(l,end='',flush=True)
+hs=[threading.Thread(target=muestra,args=(p,)) for p in ps]; [h.start() for h in hs]
+lim=time.time()+5400  # si algo se cuelga, a la hora y media corta y guarda lo hecho
+for p in ps:
+    try: print('salida',p.wait(max(1,lim-time.time())),flush=True)
+    except subprocess.TimeoutExpired: p.kill(); print('cortado por tiempo',flush=True)
+[h.join(20) for h in hs]
 print(subprocess.run('cd /kaggle/working && zip -q voces-juego.zip *.mp3 control_*.json ref_*.wav refs.json; ls -la *.zip',shell=True,capture_output=True,text=True).stdout)'''
 
 

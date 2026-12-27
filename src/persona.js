@@ -28,6 +28,97 @@ const tex = (n, color) =>
       () => ok(null),
     ),
   );
+// Las computadoras bajan las texturas nítidas; los celulares, las livianas
+const GRANDE = matchMedia('(pointer: coarse)').matches ? '' : '_g';
+// Relieve chico que se repite: poros para la piel y trama para la tela
+const relieve = (N, alto) => {
+  const h = new Float32Array(N * N),
+    d = new Uint8Array(N * N * 4);
+  alto(h, N);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const e = (a, b) => h[((b + N) % N) * N + ((a + N) % N)],
+        i = (y * N + x) * 4;
+      d[i] = 128 + 127 * Math.max(-1, Math.min(1, e(x - 1, y) - e(x + 1, y)));
+      d[i + 1] = 128 + 127 * Math.max(-1, Math.min(1, e(x, y - 1) - e(x, y + 1)));
+      d[i + 2] = 255 * Math.max(0, Math.min(1, 0.5 + h[y * N + x] * 0.5));
+      d[i + 3] = 255;
+    }
+  const t = new T.DataTexture(d, N, N);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.magFilter = T.LinearFilter;
+  t.minFilter = T.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  return t;
+};
+let poros, trama;
+const detalle = () => {
+  poros ??= relieve(256, (h, N) => {
+    let s = 7;
+    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 1500; k++) {
+      const x = r() * N,
+        y = r() * N,
+        R = 2 + r() * 3.5,
+        f = 0.25 + r() * 0.5;
+      for (let j = -6; j <= 6; j++)
+        for (let i = -6; i <= 6; i++) {
+          const q = Math.hypot(i, j) / R;
+          if (q < 1) h[((Math.floor(y) + j + N) % N) * N + ((Math.floor(x) + i + N) % N)] -= f * (1 - q * q);
+        }
+    }
+  });
+  trama ??= relieve(128, (h, N) => {
+    for (let y = 0; y < N; y++)
+      for (let x = 0; x < N; x++) {
+        const a = (x / 8) * Math.PI,
+          b = (y / 8) * Math.PI,
+          arriba = (Math.floor(x / 8) + Math.floor(y / 8)) % 2;
+        h[y * N + x] = (arriba ? Math.abs(Math.sin(a)) : Math.abs(Math.sin(b))) * 0.9;
+      }
+  });
+};
+function sombrea(q, cara) {
+  detalle();
+  q.onBeforeCompile = (s) => {
+    s.uniforms.poros = {value: cara ? poros : trama};
+    s.uniforms.poros2 = {value: poros};
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D poros,poros2;float esPiel=0.;')
+      // La luz se mete un poco en la piel: la sombra empieza más suave y rojiza
+      .replace(
+        '#include <lights_physical_pars_fragment>',
+        `#include <lights_physical_pars_fragment>
+void RE_Piel(const in IncidentLight L,const in vec3 P,const in vec3 N,const in vec3 V,const in vec3 C,const in PhysicalMaterial m,inout ReflectedLight r){
+RE_Direct_Physical(L,P,N,V,C,m,r);float d=dot(N,L.direction),b=saturate(d);vec3 w=vec3(.34,.17,.12);
+vec3 e=saturate((d+w)/((1.+w)*(1.+w)))-b*vec3(.86,.96,.98);r.directDiffuse+=max(e,vec3(0.))*esPiel*L.color*BRDF_Lambert(m.diffuseColor);}
+#undef RE_Direct
+#define RE_Direct RE_Piel`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+vec3 mPiel=texture2D(roughnessMap,vRoughnessMapUv).rgb;esPiel=mPiel.r;
+vec3 fino=texture2D(poros,vMapUv*${cara ? '9.' : '46.'}).xyz,fino2=texture2D(poros2,vMapUv*${cara ? '23.' : '14.'}).xyz;`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;mapN.xy*=normalScale;
+mapN.xy+=${cara ? '((fino.xy-.502)*.5+(fino2.xy-.502)*.35)*esPiel' : '(fino.xy-.502)*.55*mPiel.b+(fino2.xy-.502)*.45*esPiel'};
+normal=normalize(tbn*mapN);
+${cara ? 'roughnessFactor+=(.5-fino.z)*.22*esPiel;' : 'diffuseColor.rgb*=mix(1.,.82+.3*fino.z,mPiel.b);'}`,
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+float borde=1.-saturate(dot(normal,normalize(vViewPosition)));vec3 luz=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse;
+reflectedLight.directDiffuse+=luz*(esPiel*vec3(.13,.06,.04)*borde*borde${cara ? '' : '+mPiel.b*.55*pow(borde,3.)'});${cara ? 'if(mPiel.g<.14&&vMapUv.x>.2&&vMapUv.y<.13){vec3 rr=reflect(-normalize(vViewPosition),normal);reflectedLight.directSpecular+=(luz+.04)*(smoothstep(.975,.992,dot(rr,normalize(vec3(-.35,.45,.82))))*5.+smoothstep(.985,.995,dot(rr,normalize(vec3(.4,.2,.9))))*1.2);}' : ''}`,
+      );
+  };
+  q.customProgramCacheKey = () => 'persona' + cara;
+}
 const modelos = {};
 const modelo = (id) =>
   (modelos[id] ??= (async () => {
@@ -38,6 +129,16 @@ const modelo = (id) =>
     g.setAttribute('normal', new T.BufferAttribute(d.nor, 3, true));
     g.setAttribute('uv', new T.BufferAttribute(d.uv, 2));
     g.setAttribute('skinIndex', new T.BufferAttribute(d.si, 4));
+    // Los pesos tienen que sumar justo 255: con uno menos, el punto se corre medio centímetro y tuerce la boca
+    for (let i = 0; i < d.sw.length; i += 4) {
+      let mayor = i,
+        suma = 0;
+      for (let c = i; c < i + 4; c++) {
+        suma += d.sw[c];
+        if (d.sw[c] > d.sw[mayor]) mayor = c;
+      }
+      d.sw[mayor] += 255 - suma;
+    }
     g.setAttribute('skinWeight', new T.BufferAttribute(d.sw, 4, true));
     g.setIndex(new T.BufferAttribute(d.idx, 1));
     g.morphTargetsRelative = true;
@@ -51,20 +152,26 @@ const modelo = (id) =>
     const mats = await Promise.all(
       m.grupos.map(async ([k, ini, can], i) => {
         g.addGroup(ini, can, i);
-        const [c, nm] = await Promise.all([k.includes('glasses') ? null : tex(k + '_color', 1), k.includes('opacity') ? null : tex(k + '_normal')]),
-          cara = k.includes('head');
+        const doble = /_(head|body)$/.test(k),
+          cara = k.includes('head'),
+          [c, nm, piel] = await Promise.all([
+            k.includes('glasses') ? null : tex(k + '_color' + (doble ? GRANDE : ''), 1),
+            k.includes('opacity') ? null : tex(k + '_normal' + (doble ? GRANDE : '')),
+            doble ? tex(k + '_piel') : null,
+          ]);
         const q = new T.MeshStandardMaterial({
           map: c,
           normalMap: nm,
-          roughness: cara ? 0.58 : k.includes('helmet') ? 0.3 : 0.82,
+          roughness: piel ? 1 : k.includes('helmet') ? 0.3 : 0.82,
+          roughnessMap: piel,
           metalness: 0,
-          envMapIntensity: cara ? 0.75 : 0.6,
+          envMapIntensity: cara ? 0.85 : 0.65,
         });
-        q.normalScale.set(cara ? 0.8 : 1, cara ? 0.8 : 1);
+        q.normalScale.setScalar(cara ? 0.9 : 1.1);
         if (k.includes('opacity')) {
           q.alphaTest = 0.32;
           q.side = T.DoubleSide;
-          q.roughness = 0.7;
+          q.roughness = 0.5;
         }
         if (k === 'f153_body') q.color.set('#b9bdc2');
         if (k.includes('glasses')) {
@@ -73,13 +180,7 @@ const modelo = (id) =>
           q.opacity = 0.35;
           q.roughness = 0.1;
         }
-        if (cara)
-          q.onBeforeCompile = (s) => {
-            s.fragmentShader = s.fragmentShader.replace(
-              '#include <lights_fragment_end>',
-              '#include <lights_fragment_end>\nreflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.05,.02,.012)*pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.)*(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*3.;',
-            );
-          }; // la piel deja pasar un poco de luz en los bordes
+        if (piel && nm) sombrea(q, cara);
         return q;
       }),
     );
