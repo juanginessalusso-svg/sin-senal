@@ -141,8 +141,10 @@ def cuaderno(sal):
 def instala(car):
     T, car, sal = dialogos(), Path(car), RAIZ / 'docs' / 'voces'
     falta = [k for k in T if not (car / (k + '.mp3')).exists()]
-    if falta:
-        sys.exit('Faltan audios: ' + ', '.join(T[k][1] for k in falta))
+    if len(falta) == len(T):
+        sys.exit('No hay audios en ' + str(car))
+    for k in falta:  # esas quedan solo con texto
+        print('Sin voz:', T.pop(k)[1])
     for f in sal.glob('*.mp3'):
         f.unlink()
     pasa = lambda k: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(car / (k + '.mp3')), '-map_metadata', '-1', '-ac', '1', '-b:a', '64k', str(sal / (k + '.mp3'))], check=True)

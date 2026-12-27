@@ -9,13 +9,11 @@ El código y la historia son de Ginés Salusso, con licencia MIT (ver `LICENSE`)
 | Personas y movimientos (`docs/datos/personas`) | [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) | MIT, Copyright (c) Microsoft Corporation |
 | Motor 3D | [three.js](https://threejs.org) | MIT, Copyright (c) three.js authors |
 | Materiales, cielos y objetos (`docs/datos/materiales`, `cielos` y `modelos`) | [Poly Haven](https://polyhaven.com) | CC0, dominio público |
-| Voces de mujer y de Teo a los 12 | Modelo de [Piper](https://github.com/OHF-Voice/piper1-gpl) `es_AR-daniela-high`, entrenado por larcanio con las grabaciones de [OpenSLR 61](https://www.openslr.org/61/) | CC BY-SA 4.0 |
-| Voces de Teo (16 en adelante) y de don Julio | Modelo de Piper `es_ES-davefx-medium` | CC0 |
-| Voces de Osvaldo y Ramiro | Modelo de Piper `es_MX-ald-medium` | Unlicense |
+| Voces (`docs/voces`) | Hechas con [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache 2.0) a partir de hablantes argentinos de [OpenSLR 61](https://www.openslr.org/61/) | CC BY-SA 4.0 |
 
 Los modelos de las personas se achicaron y se convirtieron a un formato propio (`herramientas/personas.mjs` y `herramientas/texturas.py`).
 
-Las voces son sintéticas: no pertenecen a los personajes ni imitan a nadie. Los audios hechos con `es_AR-daniela-high` se comparten con la misma licencia de ese modelo, CC BY-SA 4.0. A todos se les cambió el tono y la velocidad.
+Las voces son sintéticas: ninguna de esas personas dijo estas frases, y los personajes son inventados. Las grabaciones de OpenSLR 61 son de voluntarios que las donaron para investigación y uso libre, con licencia CC BY-SA 4.0. Los audios del juego se comparten con esa misma licencia.
 
 Los materiales y objetos de Poly Haven se achicaron para la web (`herramientas/polyhaven.py`). El resto de los lugares, la música y los demás sonidos se generan con código.
 
