@@ -1,4 +1,5 @@
 // El director: caminar, hablar, elegir y mover la cámara sin cortes.
+import {tr} from './idioma.js';
 import * as T from 'three';
 import {Mundo} from './mundo.js';
 import {cargado} from './texturas.js';
@@ -103,6 +104,7 @@ export class Juego {
     await espera(60);
     if (this.L !== L) return;
     $('#carga').hidden = true;
+    if (this.jugando) setTimeout(() => this.son.baja(), 4000);
     await this.M.funde(0, 900);
   }
   async persona(id, x, z, ry = 0, clip, y = 0) {
@@ -149,11 +151,17 @@ export class Juego {
       this.te = {};
     });
     const m = $('#mundo');
+    // clic derecho para mirar: que no salga el menú del navegador ni se seleccione texto
+    addEventListener('contextmenu', (e) => {
+      if (!e.target.closest?.('a,input,textarea,dialog')) e.preventDefault();
+    });
+    addEventListener('pointerdown', () => this.son.despierta(), true);
+    m.addEventListener('mousedown', (e) => e.preventDefault());
     let d = null;
     m.addEventListener('pointerdown', (e) => {
       d = [e.clientX, e.clientY];
       m.setPointerCapture(e.pointerId);
-      if (this.sigue) this.sigue();
+      if (this.sigue && e.button === 0) this.sigue();
     });
     m.addEventListener('pointermove', (e) => {
       if (!d || !this.libre) return;
@@ -782,11 +790,11 @@ export class Juego {
       x = D.querySelector('p');
     D.hidden = false;
     D.classList.toggle('piensa', !p);
-    D.querySelector('b').textContent = p ? NOMBRE[q] : '';
+    D.querySelector('b').textContent = p ? tr(NOMBRE[q]) : '';
     x.textContent = '';
     const v = p ? await this.son.voz(q, t) : null;
     this.finge = !v;
-    const n = [...t],
+    const n = [...tr(t)],
       ve = v ? Math.max(12, ((v.dur * 1000) / n.length) * 0.82) : 24;
     let i = 0,
       sal = false;

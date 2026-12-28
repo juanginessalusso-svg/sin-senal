@@ -4,7 +4,7 @@
 
 [![Watch the video](capturas/video.jpg)](https://juanginessalusso-svg.github.io/sin-senal/video.mp4)
 
-An open source 3D game about the people who keep other people connected. You play Teo, a kid who builds his first connection from a discarded router and grows up to keep a town online. Seven chapters, twenty small networking puzzles, three endings. The game is in Argentine Spanish.
+An open source 3D game about the people who keep other people connected. You play Teo, a kid who builds his first connection from a discarded router and grows up to keep a town online. Seven chapters, twenty small networking puzzles, three endings. All the text is in English and Spanish; for now the voices are in Argentine Spanish.
 
 ## Add your own mission
 
@@ -18,11 +18,11 @@ npm run nueva -- antenna "Aim the antenna"
 npm run ver
 ```
 
-Open `http://localhost:8123/?mision=antenna`. Your GitHub username is shown next to your mission in the game.
+Open `http://localhost:8123/?mision=antenna&idioma=en`. Your GitHub username is shown next to your mission in the game.
 
 Other good ways in:
 
-- **Translate it.** There is no translation system yet. Proposing one is a great first contribution.
+- **Improve the English.** Every line is in [`src/en.js`](src/en.js), next to the original. You can edit it right on GitHub.
 - **Play it and report** what broke or what was unclear, in [Issues](https://github.com/juanginessalusso-svg/sin-senal/issues/new/choose).
 - **Fix a networking explanation** that is wrong or confusing.
 

@@ -3,9 +3,15 @@ import {lee, escribe} from './memoria.js';
 export class Sonido {
   constructor() {
     this.mudo = lee('ss.mudo') === '1';
+    this.vol = {voces: 1, musica: 0.4, ambiente: 0.7};
+    try {
+      Object.assign(this.vol, JSON.parse(lee('ss.vol')));
+    } catch {
+      /* los de siempre */
+    }
     this.voces = {};
     this.cache = {};
-    fetch('voces/voces.json')
+    this.lista = fetch('voces/voces.json')
       .then((r) => (r.ok ? r.json() : {}))
       .then((v) => {
         this.voces = v;
@@ -14,7 +20,7 @@ export class Sonido {
   }
   abre() {
     if (this.c) {
-      this.c.resume();
+      this.despierta();
       return;
     }
     const C = window.AudioContext || window.webkitAudioContext;
@@ -23,10 +29,13 @@ export class Sonido {
     this.sal = c.createGain();
     this.sal.gain.value = this.mudo ? 0 : 1;
     this.sal.connect(c.destination);
+    this.efe = c.createGain();
+    this.efe.gain.value = this.vol.ambiente;
+    this.efe.connect(this.sal);
     this.amb = c.createGain();
-    this.amb.connect(this.sal);
+    this.amb.connect(this.efe);
     this.mus = c.createGain();
-    this.mus.gain.value = 0.05;
+    this.mus.gain.value = this.vol.musica;
     this.mus.connect(this.sal);
     const n = c.createBuffer(1, c.sampleRate * 3, c.sampleRate),
       d = n.getChannelData(0);
@@ -34,12 +43,25 @@ export class Sonido {
     this.ruido = n;
     this.an = c.createAnalyser();
     this.an.fftSize = 512;
-    this.an.connect(this.sal);
+    this.voc = c.createGain();
+    this.voc.gain.value = this.vol.voces;
+    this.an.connect(this.voc).connect(this.sal);
     this.dat = new Uint8Array(256);
     if (this.pend) this.ambiente(this.pend);
     if (this.pendM) this.musica(this.pendM);
   }
+  // el celular duerme el sonido al bloquear la pantalla o al entrar una llamada: hay que despertarlo
+  despierta() {
+    if (this.c && !this.enPausa && this.c.state !== 'running') return this.c.resume().catch(() => {});
+  }
+  volumen(k, v) {
+    this.vol[k] = v;
+    escribe('ss.vol', JSON.stringify(this.vol));
+    const g = {voces: this.voc, musica: this.mus, ambiente: this.efe}[k];
+    if (g) g.gain.setTargetAtTime(v, this.c.currentTime, 0.05);
+  }
   pausa(si) {
+    this.enPausa = si;
     if (this.c) (si ? this.c.suspend() : this.c.resume()).catch(() => {});
   }
   calla(m) {
@@ -111,7 +133,7 @@ export class Sonido {
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(v, t + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.04);
-    o.connect(g).connect(this.sal);
+    o.connect(g).connect(this.efe);
     o.start(t);
     o.stop(t + d + 0.06);
   }
@@ -130,7 +152,7 @@ export class Sonido {
     b.frequency.value = f;
     g.gain.setValueAtTime(v, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    s.connect(b).connect(g).connect(this.sal);
+    s.connect(b).connect(g).connect(this.efe);
     s.start(t, Math.random() * 2);
     s.stop(t + d);
   }
@@ -150,33 +172,32 @@ export class Sonido {
   trueno() {
     this.golpe(130, 3.2, 0.75);
   }
-  // Música: dos notas largas que respiran
+  // Música: notas sueltas y suaves, con silencios. Se calla en las misiones y cuando alguien habla
   musica(ac) {
     this.pendM = ac;
-    if (!this.c) return;
-    (this.mn || []).forEach(([o, g]) => {
-      g.gain.setTargetAtTime(0, this.c.currentTime, 1.5);
-      o.stop(this.c.currentTime + 6);
+    clearInterval(this.tm);
+    if (!this.c || !ac) return;
+    let n = 0;
+    this.tm = setInterval(() => {
+      if (this.act || document.hidden || !document.getElementById('reto').hidden) return;
+      n++;
+      if (n % 4 === 0 || Math.random() < 0.25) return;
+      this.nota(ac[Math.floor(Math.random() * ac.length)] * (Math.random() < 0.6 ? 2 : 1));
+    }, 2300);
+  }
+  nota(f) {
+    const t = this.c.currentTime;
+    [1, 2].forEach((k) => {
+      const o = this.c.createOscillator(),
+        g = this.c.createGain();
+      o.frequency.value = f * k;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.05 / k ** 2, t + 0.12);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 4.2 / k);
+      o.connect(g).connect(this.mus);
+      o.start(t);
+      o.stop(t + 4.4);
     });
-    this.mn = (ac || []).flatMap((f, i) =>
-      [1, 1.004].map((k) => {
-        const o = this.c.createOscillator(),
-          g = this.c.createGain(),
-          l = this.c.createOscillator(),
-          lg = this.c.createGain();
-        o.type = i ? 'sine' : 'triangle';
-        o.frequency.value = f * k;
-        g.gain.value = 0;
-        g.gain.setTargetAtTime(0.32, this.c.currentTime, 4);
-        l.frequency.value = 0.05 + i * 0.017;
-        lg.gain.value = 0.14;
-        l.connect(lg).connect(g.gain);
-        l.start();
-        o.connect(g).connect(this.mus);
-        o.start();
-        return [o, g];
-      }),
-    );
   }
   clave(q, t) {
     let h = 2166136261;
@@ -186,10 +207,13 @@ export class Sonido {
   async voz(q, t) {
     const k = this.clave(q, t);
     this.corta();
-    if (!this.c || this.mudo || !this.voces[k]) return null;
+    if (!this.c || this.mudo || !this.vol.voces) return null;
+    await this.lista;
+    if (!this.voces[k]) return null;
+    this.despierta();
     try {
       this.precarga(q, t);
-      const b = await Promise.race([this.cache[k], new Promise((r) => setTimeout(r, 3000))]);
+      const b = await Promise.race([this.cache[k], new Promise((r) => setTimeout(r, 7000))]);
       if (!b) return null;
       const s = this.c.createBufferSource();
       s.buffer = b;
@@ -216,6 +240,17 @@ export class Sonido {
           delete this.cache[k];
           return null;
         });
+  }
+  /** Baja de a poco todas las voces, mientras se juega: así ninguna llega tarde con una conexión lenta. */
+  async baja() {
+    if (this.bajando || navigator.connection?.saveData) return;
+    this.bajando = true;
+    await this.lista;
+    for (const k of Object.keys(this.voces))
+      if (!this.cache[k] && !this.mudo)
+        await fetch('voces/' + k + '.mp3')
+          .then((r) => r.arrayBuffer())
+          .catch(() => {});
   }
   corta() {
     try {

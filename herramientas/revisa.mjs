@@ -3,6 +3,9 @@ import {existsSync, readFileSync, rmSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {buildSync} from 'esbuild';
+// el juego espera un navegador: acá alcanza con lo mínimo
+globalThis.location ??= {search: '', hostname: ''};
+globalThis.localStorage ??= {getItem: () => 'es', setItem() {}};
 const sale = resolve('node_modules/.revisa.mjs');
 buildSync({stdin: {contents: "export * as RETOS from './index.js'; export {LISTA} from './lista.js';", resolveDir: 'src/retos'}, bundle: true, format: 'esm', outfile: sale, logLevel: 'error'});
 const {RETOS, LISTA} = await import(pathToFileURL(sale));

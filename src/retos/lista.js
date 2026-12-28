@@ -1,6 +1,7 @@
 // La cartelera del taller: todas las misiones, para jugarlas sueltas. Si sumás una, agregá su renglón acá.
 // id: el nombre de la función. archivo: dónde está, si no se llama igual. autor: tu usuario de GitHub, sale en el juego.
 import * as RETOS from './index.js';
+import {cuenta} from '../cuenta.js';
 
 export const REPO = 'https://github.com/juanginessalusso-svg/sin-senal';
 const AUTOR = 'juanginessalusso-svg';
@@ -38,7 +39,10 @@ export const R = Object.fromEntries(
     async (J, ...resto) => {
       J.mision = LISTA.find((m) => m.id === id);
       try {
-        return await fn(J, ...resto);
+        cuenta(`empieza-mision-${id}`);
+        const r = await fn(J, ...resto);
+        cuenta(`termina-mision-${id}`);
+        return r;
       } finally {
         J.mision = null;
       }

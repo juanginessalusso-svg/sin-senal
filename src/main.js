@@ -1,3 +1,5 @@
+import {cambia, faltan, ingles, tr} from './idioma.js';
+import {activa, cuenta} from './cuenta.js';
 import './red.js';
 import {Juego} from './juego.js';
 import {CAPS, HISTORIA} from './capitulos.js';
@@ -35,6 +37,7 @@ J.prueba = new URLSearchParams(location.search).has('prueba');
 if (J.prueba) {
   window.LUG = LUGARES;
   J.HIST = HISTORIA;
+  J.faltan = faltan;
   window.RET = RETOS;
 }
 J.funde1 = () => J.M.funde(1, 900);
@@ -55,7 +58,9 @@ async function capitulos(n) {
   for (let i = n; i < HISTORIA.length; i++) {
     J.f = {...(i ? P.f[i - 1] : {})};
     J.cap = i;
+    cuenta(`empieza-capitulo-${i + 1}`);
     await HISTORIA[i](J);
+    cuenta(`termina-capitulo-${i + 1}`);
     P.f[i] = {...J.f};
     P.max = Math.max(P.max, Math.min(i + 1, HISTORIA.length - 1));
     P.va = Math.min(i + 1, HISTORIA.length - 1);
@@ -103,7 +108,7 @@ $('#sueltas').onclick = sueltas.abre;
 $('#nueva').onclick = () => juega(0);
 $('#otra').onclick = () => location.reload();
 $('#compartir').onclick = async () => {
-  const d = {title: 'Sin señal', text: 'Un juego sobre la red que nos mantiene conectados', url: location.href.split('?')[0]};
+  const d = {title: tr('Sin señal'), text: ingles ? 'A game about the network that keeps us connected' : 'Un juego sobre la red que nos mantiene conectados', url: 'https://juanginessalusso-svg.github.io/sin-senal/'};
   try {
     if (navigator.share) await navigator.share(d);
     else {
@@ -144,6 +149,14 @@ $('#voz').onclick = () => {
   J.son.calla(!J.son.mudo);
   pinta();
 };
+for (const r of document.querySelectorAll('#pausa input')) {
+  r.value = J.son.vol[r.name] * 100;
+  r.oninput = () => J.son.volumen(r.name, r.value / 100);
+}
+$('#privado').hidden = !activa;
+$('#idioma').textContent = ingles ? 'Español' : 'English';
+$('#idioma').onclick = cambia;
+if (location.protocol !== 'file:') cuenta(ingles ? 'abre-ingles' : 'abre-castellano');
 $('#volver').onclick = () => pausa.close();
 $('#salir').onclick = () => location.reload();
 addEventListener('keydown', (e) => {

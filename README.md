@@ -6,7 +6,7 @@ Un pibe arma internet con un router de la basura. Años después, una noche ente
 
 [![Ver el video del juego](capturas/video.jpg)](https://juanginessalusso-svg.github.io/sin-senal/video.mp4)
 
-*Sin señal* es un juego 3D en español sobre la gente que mantiene conectada a otra gente. Son siete capítulos, veinte misiones y tres finales.
+*Sin señal* es un juego 3D en español e inglés sobre la gente que mantiene conectada a otra gente. Son siete capítulos, veinte misiones y tres finales.
 
 ## Sumá tu misión
 
@@ -22,7 +22,7 @@ npm run ver
 
 Abrís `http://localhost:8123/?mision=antena` y ya la estás jugando. Cuando entra al juego, sale con tu usuario de GitHub en "Misiones sueltas".
 
-¿No programás? También sirve [proponer una misión](https://github.com/juanginessalusso-svg/sin-senal/issues/new?template=2-mision.yml), [avisar un error](https://github.com/juanginessalusso-svg/sin-senal/issues/new?template=1-error.yml), corregir una explicación de redes o ayudar a traducirlo. La guía está en [CONTRIBUTING.md](CONTRIBUTING.md).
+¿No programás? También sirve [proponer una misión](https://github.com/juanginessalusso-svg/sin-senal/issues/new?template=2-mision.yml), [avisar un error](https://github.com/juanginessalusso-svg/sin-senal/issues/new?template=1-error.yml), corregir una explicación de redes o mejorar la versión en inglés. La guía está en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Si te gusta la idea, dejá una estrella: así lo encuentra más gente.
 
@@ -89,7 +89,9 @@ Y abrís `http://localhost:8123`. Para armar la versión final, `npm run armar`.
 | `src/juego.js` | Caminar, cámara, diálogos y decisiones |
 | `src/mundo.js`, `src/contacto.js` | Luces, sombras y calidad automática |
 | `src/red.js` | Vuelve a pedir los archivos que se pierden con mala señal |
-| `src/sonido.js` | Ambiente, música y voces |
+| `src/sonido.js` | Ambiente, música y voces, cada uno con su volumen |
+| `src/idioma.js`, `src/en.js` | La versión en inglés: cada frase y su traducción |
+| `src/cuenta.js` | Cuenta partidas y misiones, sin cookies ni datos personales. Sin configurar, no manda nada |
 | `herramientas/` | Lo que prepara voces, personas y materiales, y `filma.mjs`, que graba videos del juego. No hace falta para jugar ni para programar |
 
 Usa [three.js](https://threejs.org), sin otras librerías.

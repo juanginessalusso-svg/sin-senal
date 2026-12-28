@@ -1,3 +1,4 @@
+import {comando} from '../idioma.js';
 import {cada, E, espera, panel} from './base.js';
 
 // Capítulo 4. Una red chiquita que responde a lo que le escribís. El arreglo tiene más de un camino.
@@ -29,12 +30,12 @@ function terminal(J, P, comandos, haz) {
   const pre = t.querySelector('pre');
   const entra = t.querySelector('input');
   const dice = (x) => {
-    pre.textContent += x + '\n';
+    pre.append(x + '\n');
     pre.scrollTop = 1e6;
   };
   let ocupado = false;
   const corre = async (c) => {
-    c = c.trim().toLowerCase().replace(/\s+/g, ' ');
+    c = comando(c.trim().toLowerCase().replace(/\s+/g, ' '));
     if (!c || ocupado) return;
     entra.value = '';
     dice('\nred-sur> ' + c);
@@ -62,8 +63,8 @@ function terminal(J, P, comandos, haz) {
     corre,
     pon,
     cierra() {
-      t.querySelector('form').remove();
-      t.querySelector('.comandos').remove();
+      t.querySelector('form')?.remove();
+      t.querySelector('.comandos')?.remove();
     },
   };
 }

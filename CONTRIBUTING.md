@@ -67,6 +67,10 @@ Lo que devuelve la función lo puede usar la historia.
 
 Está en `src/capitulos.js` y se lee de corrido. Cada frase es `['quién', 'texto', 'ánimo']`. Los ánimos son `neutral`, `relaxed`, `nervous`, `sad` y `angry`. Las frases nuevas salen sin voz hasta que se generen los audios: no es un problema, avisá en el *pull request*.
 
+## Inglés
+
+El código se escribe en castellano. Las traducciones están en `src/en.js`: a la izquierda la frase tal cual, a la derecha en inglés. `{}` es una parte que cambia y `{#}`, un número. Si no traducís tu misión no se rompe nada: se ve en castellano. Para probar: `?idioma=en`. Con `?prueba&idioma=en`, `J.faltan` en la consola muestra lo que quedó sin traducir.
+
 ## Mandar el cambio
 
 1. Probalo en la compu y en un celular, o achicando la ventana.
