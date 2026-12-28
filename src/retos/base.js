@@ -128,3 +128,37 @@ export function cada(J, ms, fn) {
   );
   return () => clearInterval(k);
 }
+
+/** Botones para elegir varias cosas a la vez. opciones: [[clave, texto, detalle], …]. Con `max`, no deja pasarse. */
+export function varias(J, P, opciones, {max = 99, lleno = '', cambia = () => {}} = {}) {
+  const puestas = new Set(),
+    caja = E('<div class="cartas varias"></div>');
+  for (const [k, t, d] of opciones) {
+    const b = E(`<button class="carta" data-k="${k}" aria-pressed="false"><b></b><small></small></button>`);
+    b.firstChild.textContent = t;
+    b.lastChild.textContent = d;
+    b.onclick = () => {
+      if (!puestas.has(k) && puestas.size >= max) return P.dice(lleno, 'mal');
+      puestas.has(k) ? puestas.delete(k) : puestas.add(k);
+      b.setAttribute('aria-pressed', puestas.has(k));
+      J.son.toca();
+      P.dice('');
+      cambia();
+    };
+    caja.append(b);
+  }
+  return {caja, puestas, traba: () => caja.querySelectorAll('button').forEach((b) => (b.disabled = true)), toca: (l) => caja.querySelectorAll('button').forEach((b) => puestas.has(b.dataset.k) !== l.includes(b.dataset.k) && b.click())};
+}
+
+/** Muestra una lista de comprobaciones de a una. casos: [[texto, resultado, si estuvo bien], …]. */
+export async function comprueba(J, lista, casos) {
+  lista.replaceChildren();
+  for (const [t, r, bien] of casos) {
+    const li = E(`<li class="${bien ? 'si' : 'no'}"><span></span> · <small></small></li>`);
+    li.firstChild.textContent = t;
+    li.lastChild.textContent = r;
+    lista.append(li);
+    J.son.pip(bien ? 720 : 240, 0.05, 0.04);
+    await espera(J.prueba ? 1 : 420);
+  }
+}

@@ -129,6 +129,9 @@ async function capitulo1(J) {
   J.finCharla();
   await J.ve('mesa', 'Conectar los equipos', 'Armá la red en la mesa', {r: 1.3, hace: 'work_table', ms: 900});
   await R.conectar(J);
+  await J.piensa('Teo se había metido en la red de Osvaldo con una clave de ocho números. Si él pudo, puede cualquiera. Ahora le toca cerrarla.');
+  J.finCharla();
+  await R.entrar(J);
   await J.charla([
     ['teo12', '¿Y el wifi? En mi pieza se corta todo el tiempo.', 'neutral'],
     ['osvaldo', 'Porque está mal puesto. Vení. Vamos a hacer que llegue a las dos casas, y que tu mamá no se entere por la factura.', 'relaxed'],
@@ -313,9 +316,30 @@ async function capitulo3(J) {
   await J.charla([['cliente', '¡Verde! ¡Está verde! Pare que la llamo. Quédese, así la saluda.', 'relaxed']]);
   await J.charla([['teo', 'Deme dos minutos, don Julio. El router es nuevo y falta configurarlo.', 'relaxed']]);
   J.finCharla();
+  await R.alta(J);
   await R.configurar(J);
   await J.hace('cell_phone_talk_01', 2600, 'cliente');
   await J.piensa('En la pantalla aparece una nena con un gorro de lana. Teo se acuerda: cada lucecita es alguien esperando algo.');
+  J.finCharla();
+
+  await J.lugar(calle, {hora: 'dia'}, {aspecto: {tinte: '#fff8ee', sat: 1.04, exp: 0.92, bloom: 0.1}, amb: 'calle', musica: [146.8, 220, 370], reflejo: 0.75});
+  await J.yo('teo', -1.6, -5, -PI / 2);
+  await J.persona('cliente', -4, -5, PI / 2);
+  await J.listo();
+  await J.piensa('Dos meses después. Don Julio llama de nuevo, y esta vez pide por Teo.');
+  await J.charla([
+    ['cliente', 'Mi nieta me regaló un calefón que se maneja con el celular. Desde el martes me baño con agua fría.', 'sad'],
+    ['teo', '¿Se rompió?', 'neutral'],
+    ['cliente', 'Se apaga solo. Y me llegó un aviso de ustedes: que desde mi casa están atacando a un banco. ¡Yo! ¡Con el calefón!', 'angry'],
+    ['teo', 'Le creo, don Julio. Vamos a ver con quién habla ese calefón.', 'relaxed'],
+  ]);
+  J.finCharla();
+  await J.ve('cliente', 'Revisar la red de la casa', 'Mirá qué hacen los aparatos de don Julio');
+  await R.calefon(J);
+  await J.charla([
+    ['cliente', '¿Y la próxima me ataca la heladera?', 'neutral'],
+    ['teo', 'Puede ser. Pero ahora está en su pieza, y con la puerta cerrada.', 'relaxed'],
+  ]);
   await cierra(J);
 }
 
@@ -368,7 +392,8 @@ async function capitulo4(J) {
   await J.piensa('Atiende uno. Es don Julio. Es domingo.');
   await J.piensa('"Pibe, se me cortó en la mitad. La nena se quedó hablando sola."');
   J.finCharla();
-  await J.ve('consola', 'Arreglarlo', 'Volvé a la consola', {hace: 'work_table', ms: 500});
+  await J.ve('consola', 'Comparar con la copia', 'Volvé a la consola', {hace: 'work_table', ms: 500});
+  await R.comparar(J);
   const r = await R.restaurar(J);
   J.f.min = r.min;
   tablero(L, false);
@@ -437,6 +462,9 @@ async function capitulo5(J) {
   ]);
   await J.ve('caja', 'Cuidar la batería', 'El gabinete tiene que llegar a la mañana', {hace: 'work_mid', ms: 700});
   await R.bateria(J);
+  await J.piensa('El gabinete aguanta. Pero la fibra que sale de la ciudad está cortada: hay que mandar todo por otro lado.');
+  J.finCharla();
+  await R.rutas(J);
   await J.charla([
     ['rita', 'Listo acá. Ahora hay que elegir a dónde vamos. Y no nos va a dar la noche.', 'nervous'],
     ['teo', 'El que elige soy yo, ¿no?', 'nervous'],
@@ -541,7 +569,9 @@ async function capitulo6(J) {
     ['teo', 'No. Primero veamos las copias.', 'neutral'],
   ]);
   J.finCharla();
-  await J.ve('rack', 'Buscar las copias', 'Revisá las copias al lado de los equipos', {hace: 'crouch_idle'});
+  await J.ve('rack', 'Leer las conexiones', 'Mirá por dónde se movió el virus', {hace: 'crouch_idle'});
+  await R.rastro(J);
+  await J.piensa('No empezó en la computadora de Nora. Teo lo anota: el lunes alguien va a preguntar.');
   await R.copias(J);
   pantallaCarga(L, 0.15);
   J.f.ayuda = [J.f.c1, J.f.c2, J.f.c4].filter(Boolean).length;
@@ -637,6 +667,7 @@ async function capitulo7(J) {
   ]);
   await J.ve('sistemas', 'Leer los registros', 'Buscá qué pasó de verdad', {hace: 'work_table', ms: 700});
   await R.registros(J);
+  await R.acceso(J);
   await J.piensa(
     'Entraron por la clave de fábrica. La que él vio en marzo. La del mail. Si lo muestra, Nora queda libre, y todos van a preguntar por qué él no insistió.',
   );
@@ -711,7 +742,7 @@ async function capitulo7(J) {
         : 'Perdió el contrato del hospital. Un mes después lo volvieron a llamar: necesitaban a alguien que dijera la verdad.'
       : d === 'medias'
         ? 'Le ofrecieron cuidar la red del hospital. Aceptó. Lo primero que hizo fue contestar todos los mails.'
-        : 'La clave de fábrica se cambió esa semana. Nadie supo quién la había visto antes. Teo sí.',
+        : 'Esa puerta quedó cerrada. Nadie supo quién la había visto antes. Teo sí.',
     J.f.osv || J.f.hosp
       ? 'Osvaldo volvió al taller. Los sábados llegan chicos del barrio a armar cables. El de la mejor ficha se lleva un router de la basura.'
       : 'Osvaldo volvió al taller. Camina con bastón y dice que es una antena.',

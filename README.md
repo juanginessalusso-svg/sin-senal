@@ -6,7 +6,7 @@ Un pibe arma internet con un router de la basura. Años después, una noche ente
 
 [![Ver el video del juego](capturas/video.jpg)](https://juanginessalusso-svg.github.io/sin-senal/video.mp4)
 
-*Sin señal* es un juego 3D en español e inglés sobre la gente que mantiene conectada a otra gente. Son siete capítulos, veinticuatro misiones y tres finales.
+*Sin señal* es un juego 3D en español e inglés sobre la gente que mantiene conectada a otra gente. Son siete capítulos, treinta y una misiones y tres finales.
 
 ## Sumá tu misión
 
