@@ -4,7 +4,7 @@
 
 [![Watch the video](capturas/video.jpg)](https://juanginessalusso-svg.github.io/sin-senal/video.mp4)
 
-An open source 3D game about the people who keep other people connected. You play Teo, a kid who builds his first connection from a discarded router and grows up to keep a town online. Seven chapters, twenty small networking puzzles, three endings. All the text is in English and Spanish; for now the voices are in Argentine Spanish.
+An open source 3D game about the people who keep other people connected. You play Teo, a kid who builds his first connection from a discarded router and grows up to keep a town online. Seven chapters, twenty-four small networking puzzles, three endings. All the text is in English and Spanish; for now the voices are in Argentine Spanish.
 
 ## Add your own mission
 

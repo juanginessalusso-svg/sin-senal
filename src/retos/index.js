@@ -2,7 +2,11 @@
 export {fuente} from './fuente.js';
 export {cable, probador} from './cable.js';
 export {conectar} from './conectar.js';
+export {escanear} from './escanear.js';
+export {captura} from './captura.js';
+export {cifrar} from './cifrar.js';
 export {separar} from './separar.js';
+export {cortafuegos} from './cortafuegos.js';
 export {configurar} from './configurar.js';
 export {cobertura} from './cobertura.js';
 export {permisos} from './permisos.js';

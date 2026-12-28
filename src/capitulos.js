@@ -154,23 +154,16 @@ async function capitulo2(J) {
   await J.listo();
   await J.titulo('Capítulo 2', 'La clave en el monitor', 'Teo, 16 años');
   await J.piensa('Ya es "el pibe de las compus". Le arregla el celular a medio curso. Hoy apostó que podía entrar al sistema de notas.');
-  await J.piensa('La secretaría quedó abierta. No hay nadie.');
+  await J.piensa('La secretaría quedó abierta. No hay nadie. En la mochila trae una netbook y un cable.');
   J.finCharla();
-  await J.busca('Encontrá la clave sin que te vean', [
-    {
-      p: 'archivo',
-      t: 'Mirar los archivos',
-      hace: 'work_mid',
-      fn: () => J.di('teo16', 'Legajos. Acá están las direcciones de todos. Y sin llave.', {gesto: 'neutral'}),
-    },
-    {
-      p: [2.2, -0.62],
-      t: 'Mirar el otro escritorio',
-      hace: 'work_table',
-      fn: () => J.di('teo16', 'Apagada. Pero debajo del teclado hay otro papelito con la misma clave.', {gesto: 'relaxed'}),
-    },
-    {p: 'compu', t: 'Mirar la computadora', fn: () => J.di('teo16', 'No puede ser. La clave está pegada en el monitor.', {gesto: 'relaxed'})},
-  ]);
+  await J.ve([2.2, -0.62], 'Enchufar la netbook', 'Encontrá una boca de red en la secretaría', {hace: 'work_table', ms: 1500});
+  await R.escanear(J);
+  await J.piensa('El sistema de notas pide usuario y clave. Pero todo lo que entra y sale pasa por este cable.');
+  J.finCharla();
+  await R.captura(J);
+  await J.ve('compu', 'Probar la clave', 'Entrá al sistema desde la otra computadora');
+  await J.di('teo16', 'No puede ser. La clave está pegada en el monitor.', {gesto: 'relaxed'});
+  await J.piensa('Una hora escuchando la red, y la misma clave estaba escrita en un papelito amarillo.');
   const q = await J.elige('Estás adentro. Se ven las notas de todo el curso.', [
     ['Sacar una foto y salir', 'foto', 'Para ganar la apuesta'],
     ['Dejar un aviso', 'aviso', 'Escribir: "Cambien esta clave, cualquiera entra"'],
@@ -236,6 +229,9 @@ async function capitulo2(J) {
     ['directora', 'Tenés talento, Teo. No lo gastes en entrar a lugares. Usalo para que no entren.', 'relaxed'],
   ]);
   J.finCharla();
+  await J.piensa('Teo vuelve a enchufar la netbook y escucha. La clave nueva pasa por el cable, y se lee igual que la vieja.');
+  J.finCharla();
+  await R.cifrar(J);
   await J.charla([
     ['directora', 'Una última cosa. ¿Por qué se llegaba a las notas desde el aula?', 'neutral'],
     ['teo16', 'Porque están todas en la misma red. Con el aparato que ya tiene se pueden armar tres.', 'relaxed'],
@@ -243,6 +239,9 @@ async function capitulo2(J) {
   J.finCharla();
   await J.ve('compu', 'Separar las redes', 'Entrá a configurar el aparato de la escuela', {hace: 'work_table', ms: 700});
   await R.separar(J);
+  await J.piensa('Quedó tan bien separado que los docentes ya no pueden cargar notas. Falta una puerta, y decidir quién la cruza.');
+  J.finCharla();
+  await R.cortafuegos(J);
   await J.piensa('Silvia no le habla por tres semanas. Osvaldo tampoco lo reta. Le deja un cable cortado sobre la mesa, y una nota: "Arreglalo".');
   await cierra(J);
 }

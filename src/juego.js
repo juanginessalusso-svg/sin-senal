@@ -340,7 +340,7 @@ export class Juego {
     const l = Math.hypot(x, z);
     let ang = null,
       k = 0;
-    if (Math.hypot(this.pal.x, this.pal.y) > 0.93) corre = 1;
+    if (this.L.afuera && Math.hypot(this.pal.x, this.pal.y) > 0.93) corre = 1;
     if (l > 0.15) {
       this.ruta = null;
       this.destino = null;
@@ -370,17 +370,21 @@ export class Juego {
       }
     }
     const e = p.quien === 'teo12' ? 0.85 : 1,
-      mx = (corre ? 3.1 : 1.55) * e * k;
-    this.vel = damp(this.vel, ang === null ? 0 : mx, this.libre ? 9 : 16, dt);
+      mx = (corre ? 3.3 : this.L.afuera ? 1.75 : 1.5) * e * k,
+      antes = p.rotation.y;
+    // arranca y frena de a poco, como un cuerpo con peso
+    this.vel = damp(this.vel, ang === null ? 0 : mx, !this.libre ? 16 : ang === null ? 11 : 6, dt);
     if (ang !== null) {
       const d = Math.atan2(Math.sin(ang - p.rotation.y), Math.cos(ang - p.rotation.y));
-      p.rotation.y += d * Math.min(1, dt * 9);
-      this.vel *= 1 - Math.min(1, dt * 7) * Math.min(1, Math.abs(d) / 1.6);
+      p.rotation.y += Math.sign(d) * Math.min(Math.abs(d), Math.max(Math.abs(d) * 11, 1.2) * dt);
+      this.vel *= 1 - Math.min(1, dt * 9) * Math.min(1, Math.max(0, Math.abs(d) - 0.35) / 1.4);
       p.meta = p.rotation.y;
       if (this.quietaCam > 0) this.quietaCam -= dt;
       else {
         const c = Math.atan2(Math.sin(p.rotation.y + Math.PI - this.gi), Math.cos(p.rotation.y + Math.PI - this.gi));
-        if (Math.abs(c) < 2.5) this.gi += c * Math.min(1, dt * 1.1);
+        // la cámara acompaña solo cuando se va para adelante: de costado o hacia atrás se queda quieta, si no Teo camina en círculos
+        const ade = this.ruta ? 1 : Math.max(0, -z / Math.max(l, 0.01));
+        this.gi += c * Math.min(1, dt * (this.ruta ? 1.3 : 0.9) * ade * ade);
       }
     }
     if (this.vel > 0.12) {
@@ -389,15 +393,53 @@ export class Juego {
         p.usa(n, 0.22);
         p.accion.setEffectiveTimeScale(this.vel / Math.max(0.5, p.accion.vel));
       }
+      const x0 = p.position.x,
+        z0 = p.position.z;
       p.position.x += Math.sin(p.rotation.y) * this.vel * dt;
       p.position.z += Math.cos(p.rotation.y) * this.vel * dt;
       this.choca(p.position);
+      // contra una pared no sigue moviendo las piernas en el lugar
+      if (dt > 0) {
+        const real = Math.hypot(p.position.x - x0, p.position.z - z0) / dt;
+        this.freno = damp(this.freno ?? 1, Math.min(1, real / this.vel), 14, dt);
+        if (this.freno < 0.75) this.vel *= Math.max(0.08, this.freno);
+      }
       this.pie = (this.pie || 0) + this.vel * dt;
       if (this.pie > (this.vel > 2.2 ? 1.1 : 0.66)) {
         this.pie = 0;
         this.son.pasoPie(this.L.afuera);
       }
-    } else if (/walk|run/.test(p.actual)) p.usa(p.reposo, 0.3);
+    } else if (/walk|run/.test(p.actual)) p.usa(p.reposo, 0.28);
+    // el cuerpo se inclina un poco al doblar y al correr
+    const giro = dt > 0 ? Math.atan2(Math.sin(p.rotation.y - antes), Math.cos(p.rotation.y - antes)) / dt : 0;
+    p.rotation.order = 'YXZ';
+    p.rotation.z = damp(p.rotation.z, T.MathUtils.clamp(-giro * this.vel * 0.012, -0.09, 0.09), 7, dt);
+    p.rotation.x = damp(p.rotation.x, this.vel > 2.2 ? 0.05 : 0, 6, dt);
+    this.vida(dt);
+  }
+  // Lo que hace que la gente parezca viva cuando nadie habla: mira lo que tiene cerca y cambia de postura
+  vida(dt) {
+    if (!this.libre) return;
+    const yo = this.yoP;
+    let ob = null,
+      m = 2.6;
+    for (const o of this.objs || []) {
+      const d = Math.hypot(o.x - yo.position.x, o.z - yo.position.z);
+      if (d < m && !o.gente) {
+        m = d;
+        ob = o;
+      }
+    }
+    yo.mira(ob ? (this.mirado ??= V()).set(ob.x, ob.y - 0.2, ob.z) : null);
+    for (const p of Object.values(this.gente)) {
+      if (p !== yo && !p.acostado && !p.viaje) p.mira(Math.hypot(p.position.x - yo.position.x, p.position.z - yo.position.z) < 3.2 ? yo : null);
+      if (p.fijo || p.viaje || !/^idle_/.test(p.actual)) continue;
+      p.cambio = (p.cambio ?? 5 + Math.random() * 6) - dt;
+      if (p.cambio < 0) {
+        p.cambio = 7 + Math.random() * 7;
+        p.usa(p.actual === 'idle_neutral_01' ? 'idle_neutral_03' : 'idle_neutral_01', 1.1);
+      }
+    }
   }
   // Otra persona camina hasta un punto, esquivando los muebles
   camina(id, x, z, {ry, corre = false} = {}) {
@@ -560,7 +602,10 @@ export class Juego {
       const b = a
         .clone()
         .add(new T.Vector3(Math.sin(this.gi) * Math.cos(this.inc), Math.sin(this.inc), Math.cos(this.gi) * Math.cos(this.inc)).multiplyScalar(dist));
-      [P] = this.despeja(a, b);
+      const [c, t] = this.despeja(a, b);
+      P = c;
+      this.sube = damp(this.sube || 0, t < 0.45 ? (0.45 - t) * 0.9 : 0, 6, dt);
+      P.y += this.sube;
       m = a.clone();
       m.y -= 0.06;
       v = 9;
@@ -642,6 +687,19 @@ export class Juego {
     this.cerca = null;
     let dc = 1e9;
     const puestas = [];
+    // se lee entero el cartel más cercano al centro; los otros quedan en un punto
+    let foco = null,
+      cen = 9;
+    if (this.libre)
+      for (const o of this.objs || []) {
+        const v = V().set(o.x, o.y, o.z).project(this.M.cam),
+          c = v.z > 1 ? 5 : Math.hypot(v.x, v.y * 0.5) - (o === this.foco ? 0.12 : 0);
+        if (c < cen) {
+          cen = c;
+          foco = o;
+        }
+      }
+    this.foco = foco;
     for (const o of this.objs || []) {
       const m = o.el;
       m.hidden = !this.libre;
@@ -666,6 +724,8 @@ export class Juego {
         o.el.style.zIndex = 2;
       } else o.el.style.zIndex = '';
       m.classList.toggle('cerca', cer);
+      m.classList.toggle('punto', !cer && o !== foco && o !== this.destino);
+      m.setAttribute('aria-label', o.texto);
       const t = cer ? o.texto : `${o.texto} · ${d.toFixed(0)} m`;
       if (m.dataset.t !== t) {
         m.dataset.t = t;
