@@ -1,4 +1,5 @@
 // Piezas comunes de las misiones: la hoja, las pistas, el dibujo y el reloj.
+import {codigo} from './lista.js';
 export const E = (html) => {
   const t = document.createElement('template');
   t.innerHTML = html.trim();
@@ -97,6 +98,11 @@ export function panel(J, titulo, consigna, pistas = []) {
       pista.remove();
       const b = E('<button class="pri"></button>');
       b.textContent = texto;
+      if (J.mision) {
+        const a = E('<a class="abierta" target="_blank" rel="noopener">Esta misión es código abierto: mirá cómo está hecha</a>');
+        a.href = codigo(J.mision);
+        pie.append(a);
+      }
       pie.append(b);
       const desde = performance.now() + (J.prueba ? 0 : 450);
       setTimeout(() => b.focus({preventScroll: true}), 450);

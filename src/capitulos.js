@@ -1,7 +1,7 @@
 // La historia. Cada capítulo es una función que cuenta, deja caminar y propone misiones.
 // Frases: [quién, texto, ánimo, opciones]. Ánimos: neutral, relaxed, nervous, sad, angry.
 import {pieza, taller, escuela, calle, servidores, hospital} from './lugares.js';
-import * as R from './retos/index.js';
+import {R} from './retos/lista.js';
 import {PointLight} from 'three';
 
 const PI = Math.PI;

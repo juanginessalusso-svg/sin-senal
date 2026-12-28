@@ -1,0 +1,16 @@
+name: Proponer una misión
+description: No hace falta saber programar. Alcanza con la idea.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: ¿Qué hay que resolver?, description: Contalo como una situación. ¿Quién necesita ayuda y qué se rompió?}
+    validations: {required: true}
+  - type: input
+    id: aprende
+    attributes: {label: ¿Qué se aprende?}
+    validations: {required: true}
+  - type: dropdown
+    id: quien
+    attributes: {label: ¿La querés hacer vos?, options: ["Sí", "Me gustaría, con ayuda", "No, dejo la idea"]}
+    validations: {required: true}

@@ -13,16 +13,21 @@ npm run ver
 
 Abrí `http://localhost:8123/?prueba`. Con `?prueba` los textos pasan al instante y tenés atajos en la consola del navegador:
 
-- `RET.fibra(J)` abre una misión suelta. Cambiá `fibra` por el nombre de cualquier otra.
-- `J.solucion()` la resuelve sola, para ver cómo termina.
+- `J.solucion()` resuelve sola la misión abierta, para ver cómo termina.
+
+Para abrir una misión directo: `http://localhost:8123/?mision=fibra`. Cambiá `fibra` por el nombre de cualquier otra.
 
 ## Sumar una misión
 
-1. Creá `src/retos/mimision.js`.
-2. Exportala en `src/retos/index.js`.
-3. Llamala desde `src/capitulos.js` con `await R.mimision(J)`.
+```
+npm run nueva -- mimision "El nombre que se ve"
+```
 
-Este es un ejemplo completo:
+Eso crea `src/retos/mimision.js` con una misión que ya funciona, la exporta en `src/retos/index.js` y le agrega un renglón en `src/retos/lista.js`. En ese renglón va qué se aprende y tu usuario de GitHub, que sale en el juego.
+
+Con eso ya aparece en "Misiones sueltas". No hace falta que entre en la historia. Si además encaja, se llama desde `src/capitulos.js` con `await R.mimision(J)`, y eso lo vemos juntos en el *pull request*.
+
+Lo que crea el comando es parecido a esto:
 
 ```js
 import {E, panel} from './base.js';
@@ -65,7 +70,7 @@ Está en `src/capitulos.js` y se lee de corrido. Cada frase es `['quién', 'text
 ## Mandar el cambio
 
 1. Probalo en la compu y en un celular, o achicando la ventana.
-2. Corré `npm run armar`.
+2. Corré `npm test`. Revisa que la misión esté completa.
 3. Abrí un *pull request* que cuente qué cambia y cómo lo probaste. Una captura ayuda mucho.
 
 Lo que mandes se comparte con la licencia MIT del proyecto. Si sumás imágenes, sonidos o modelos, tienen que permitir uso libre, y van anotados en `CREDITOS.md`.

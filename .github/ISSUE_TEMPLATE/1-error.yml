@@ -1,0 +1,16 @@
+name: Algo anda mal
+description: Se trabó, se ve raro o una explicación está equivocada
+labels: [bug]
+body:
+  - type: textarea
+    id: que
+    attributes: {label: ¿Qué pasó?, description: Una captura ayuda mucho.}
+    validations: {required: true}
+  - type: input
+    id: donde
+    attributes: {label: ¿En qué capítulo o misión?}
+    validations: {required: true}
+  - type: input
+    id: equipo
+    attributes: {label: ¿Con qué lo jugaste?, placeholder: "Ejemplo: Android con Chrome, o Windows con Firefox"}
+    validations: {required: true}

@@ -5,6 +5,8 @@
   "description": "Juego 3D en el navegador sobre las redes que nos mantienen conectados",
   "scripts": {
     "armar": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=docs/juego.js",
+    "test": "node herramientas/revisa.mjs",
+    "nueva": "node herramientas/nueva.mjs",
     "ver": "esbuild src/main.js --bundle --format=iife --target=es2020 --outfile=docs/juego.js --servedir=docs --serve=8123"
   },
   "devDependencies": {"esbuild": "^0.28.1", "three": "0.188.0"}

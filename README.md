@@ -1,14 +1,30 @@
 # Sin señal
 
-**[▶ Jugar ahora](https://juanginessalusso-svg.github.io/sin-senal/)** · gratis, en el navegador, sin instalar nada
+**[▶ Jugar ahora](https://juanginessalusso-svg.github.io/sin-senal/)** · gratis, en el navegador, sin instalar nada · [English](README.en.md)
 
 Un pibe arma internet con un router de la basura. Años después, una noche entera depende de lo que se animó a decir.
 
 [![Ver el video del juego](capturas/video.jpg)](https://juanginessalusso-svg.github.io/sin-senal/video.mp4)
 
-**English:** *Sin señal* ("No Signal") is a free, open source 3D game that runs in the browser. You play Teo, a kid who builds his first connection from a discarded router and grows up to keep a town online. Seven chapters, twenty small networking puzzles, three endings. It is in Argentine Spanish; help translating it is welcome.
-
 *Sin señal* es un juego 3D en español sobre la gente que mantiene conectada a otra gente. Son siete capítulos, veinte misiones y tres finales.
+
+## Sumá tu misión
+
+El juego es de código abierto y crece con lo que suma la gente. Cada misión es un archivo chico, y para hacer una no hace falta saber 3D. De cero a jugar la tuya:
+
+```
+git clone https://github.com/juanginessalusso-svg/sin-senal
+cd sin-senal
+npm install
+npm run nueva -- antena "Apuntar la antena"
+npm run ver
+```
+
+Abrís `http://localhost:8123/?mision=antena` y ya la estás jugando. Cuando entra al juego, sale con tu usuario de GitHub en "Misiones sueltas".
+
+¿No programás? También sirve [proponer una misión](https://github.com/juanginessalusso-svg/sin-senal/issues/new?template=2-mision.yml), [avisar un error](https://github.com/juanginessalusso-svg/sin-senal/issues/new?template=1-error.yml), corregir una explicación de redes o ayudar a traducirlo. La guía está en [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Si te gusta la idea, dejá una estrella: así lo encuentra más gente.
 
 ## De qué va
 
@@ -66,7 +82,8 @@ Y abrís `http://localhost:8123`. Para armar la versión final, `npm run armar`.
 | Archivo | Qué hace |
 |---|---|
 | `src/capitulos.js` | La historia. Se puede leer y cambiar sin saber mucho de código |
-| `src/retos/` | Las misiones, una por archivo |
+| `src/retos/` | Las misiones, casi todas de una por archivo. `lista.js` es la cartelera |
+| `src/taller.js` | "Misiones sueltas": jugar una sin pasar por la historia |
 | `src/lugares.js`, `src/obra.js`, `src/texturas.js` | Los lugares: paredes y muebles armados con código, con materiales fotografiados |
 | `src/persona.js` | Las personas: caminar, gestos, cara y boca |
 | `src/juego.js` | Caminar, cámara, diálogos y decisiones |
@@ -76,12 +93,6 @@ Y abrís `http://localhost:8123`. Para armar la versión final, `npm run armar`.
 | `herramientas/` | Lo que prepara voces, personas y materiales, y `filma.mjs`, que graba videos del juego. No hace falta para jugar ni para programar |
 
 Usa [three.js](https://threejs.org), sin otras librerías.
-
-## Colaborar
-
-El juego es de código abierto para que crezca con la gente. Lo más fácil para empezar es sumar una misión: son archivos chicos y separados. El paso a paso está en [CONTRIBUTING.md](CONTRIBUTING.md).
-
-Si encontrás un error o tenés una idea, abrí un *issue*.
 
 ## Créditos
 

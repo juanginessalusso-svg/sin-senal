@@ -2,7 +2,8 @@ import './red.js';
 import {Juego} from './juego.js';
 import {CAPS, HISTORIA} from './capitulos.js';
 import * as LUGARES from './lugares.js';
-import * as RETOS from './retos/index.js';
+import {R as RETOS} from './retos/lista.js';
+import {taller} from './taller.js';
 import {lee, escribe} from './memoria.js';
 const $ = (s) => document.querySelector(s),
   G = 'ss.partida';
@@ -97,6 +98,8 @@ function menu() {
   $('#caps').hidden = !P.max;
 }
 $('#jugar').onclick = () => juega(P.va || 0);
+const sueltas = taller(J);
+$('#sueltas').onclick = sueltas.abre;
 $('#nueva').onclick = () => juega(0);
 $('#otra').onclick = () => location.reload();
 $('#compartir').onclick = async () => {
@@ -150,6 +153,7 @@ addEventListener('keydown', (e) => {
   }
 });
 menu();
+if (sueltas.pedida) sueltas.juega(sueltas.pedida);
 if (location.protocol === 'file:')
   $('#menu .chico').textContent = 'Abrilo desde la web o con "npm run ver": los navegadores no dejan cargar los personajes desde un archivo suelto.';
 // Fondo del menú: la pieza de Teo, sin personajes, de noche
